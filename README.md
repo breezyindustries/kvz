@@ -27,7 +27,7 @@ You use it with the same `kubectl` and YAML you already know.
 You need an Apple Silicon Mac running macOS 26 or later.
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 kvz server                      # starts the cluster and prints how to connect
 ```
 

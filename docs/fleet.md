@@ -150,14 +150,14 @@ the Mac has one, otherwise the first IPv4 address on an `en*` interface.
 ## 4. Install kvz on every Mac
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 kvz version
 ```
 
 Every Mac must run the **same** kvz version; compare the `kvz version` output
 across the fleet. Homebrew installs the binary and the small Linux kernel that
 pods boot; nothing else is needed. (Without Homebrew, unpack the release tarball
-from the [releases page](https://github.com/kvz-platform/kvz/releases) and use
+from the [releases page](https://github.com/breezyindustries/kvz/releases) and use
 its `bin/kvz`; it finds the kernel in `share/kvz/kernel` next to it.)
 
 Install `tart` too (`brew install cirruslabs/cli/tart`) only if you plan to run
@@ -308,13 +308,13 @@ new flags; it replaces the old service.
 
 ## 12. Getting help and reporting problems
 
-- **Source code and docs:** <https://github.com/kvz-platform/kvz>
-- **Bugs:** <https://github.com/kvz-platform/kvz/issues/new/choose>. Include
+- **Source code and docs:** <https://github.com/breezyindustries/kvz>
+- **Bugs:** <https://github.com/breezyindustries/kvz/issues/new/choose>. Include
   `kvz version`, `sw_vers -productVersion`, the number of Macs and their roles,
   `kvz kubectl get nodes -o wide`, and the relevant part of
   `~/.kvz/logs/kvz-*.log`. **Remove join tokens and kubeconfig contents first.**
-- **Questions and ideas:** <https://github.com/kvz-platform/kvz/discussions>
+- **Questions and ideas:** <https://github.com/breezyindustries/kvz/discussions>
 - **Security vulnerabilities:** report privately, never in a public issue:
-  <https://github.com/kvz-platform/kvz/security/advisories/new> (see
+  <https://github.com/breezyindustries/kvz/security/advisories/new> (see
   [SECURITY.md](../SECURITY.md)).
-- **Releases and changelog:** <https://github.com/kvz-platform/kvz/releases>
+- **Releases and changelog:** <https://github.com/breezyindustries/kvz/releases>

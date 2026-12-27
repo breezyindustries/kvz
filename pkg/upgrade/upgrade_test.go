@@ -38,7 +38,7 @@ func TestReleaseNumbers(t *testing.T) {
 			t.Errorf("isDowngrade(%q, %q) = %v", c.cur, c.next, got)
 		}
 	}
-	if got := ReleaseURL("", "v1.35.10-2"); got != "https://github.com/kvz-platform/kvz/releases/download/v1.35.10-2/kvz-v1.35.10-2-darwin-arm64.tar.gz" {
+	if got := ReleaseURL("", "v1.35.10-2"); got != "https://github.com/breezyindustries/kvz/releases/download/v1.35.10-2/kvz-v1.35.10-2-darwin-arm64.tar.gz" {
 		t.Errorf("ReleaseURL = %s", got)
 	}
 }

@@ -60,7 +60,7 @@ const (
 
 	// DefaultReleaseURL is where release tarballs live; {version} is replaced
 	// with the resolved release. The checksum is at the same URL + ".sha256".
-	DefaultReleaseURL = "https://github.com/kvz-platform/kvz/releases/download/{version}/kvz-{version}-darwin-arm64.tar.gz"
+	DefaultReleaseURL = "https://github.com/breezyindustries/kvz/releases/download/{version}/kvz-{version}-darwin-arm64.tar.gz"
 
 	controlPlaneLabel = "node-role.kubernetes.io/control-plane"
 )

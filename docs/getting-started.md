@@ -12,14 +12,14 @@ of pods. It takes a few minutes.
 ## 1. Install kvz
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 ```
 
 This installs `kvz` and the small Linux kernel that pods boot (about 9 MB).
 Update later with `brew upgrade kvz`.
 
 Without Homebrew, download `kvz-<version>-darwin-arm64.tar.gz` from the
-[releases page](https://github.com/kvz-platform/kvz/releases), unpack it and run
+[releases page](https://github.com/breezyindustries/kvz/releases), unpack it and run
 `bin/kvz` from inside it (it finds the kernel in `share/kvz/kernel` next to it):
 
 ```sh
@@ -40,7 +40,7 @@ Xcode command line tools, and Apple's `container` tool (used once, to build the
 kernel).
 
 ```sh
-git clone https://github.com/kvz-platform/kvz && cd kvz
+git clone https://github.com/breezyindustries/kvz && cd kvz
 make build                 # bin/kvz, signed for Virtualization.framework
 ./kernel/build.sh          # the pod kernel, into ~/.kvz/kernel/Image
 ```
