@@ -58,6 +58,10 @@ func TestResolveChannel(t *testing.T) {
 		switch r.URL.Path {
 		case "/releases/latest":
 			http.Redirect(w, r, "/releases/tag/v1.35.10-7", http.StatusFound)
+		case "/old/releases/latest": // the repository moved
+			http.Redirect(w, r, "/releases/latest", http.StatusMovedPermanently)
+		case "/loop/latest":
+			http.Redirect(w, r, "/loop/latest", http.StatusFound)
 		default:
 			w.WriteHeader(http.StatusOK)
 		}
@@ -67,6 +71,12 @@ func TestResolveChannel(t *testing.T) {
 	v, err := ResolveChannel(context.Background(), hc, srv.URL+"/releases/latest")
 	if err != nil || v != "v1.35.10-7" {
 		t.Fatalf("got %q, %v", v, err)
+	}
+	if v, err := ResolveChannel(context.Background(), hc, srv.URL+"/old/releases/latest"); err != nil || v != "v1.35.10-7" {
+		t.Fatalf("moved repository: got %q, %v", v, err)
+	}
+	if v, err := ResolveChannel(context.Background(), hc, srv.URL+"/loop/latest"); err == nil {
+		t.Fatalf("a channel that only redirects to itself resolved to %q", v)
 	}
 	if _, err := ResolveChannel(context.Background(), hc, srv.URL+"/nope"); err == nil {
 		t.Fatal("non-redirect channel should fail")
