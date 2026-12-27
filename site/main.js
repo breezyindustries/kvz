@@ -306,8 +306,9 @@
 
   /* ---------------- copy install command ---------------- */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy); } catch {}
-    const c = $('.install__copy', b); b.classList.add('copied'); c.textContent = 'Copied';
+    let ok = true;
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch { ok = false; }
+    const c = $('.install__copy', b); b.classList.toggle('copied', ok); c.textContent = ok ? 'Copied' : 'Failed';
     setTimeout(() => { b.classList.remove('copied'); c.textContent = 'Copy'; }, 1600);
   }));
 

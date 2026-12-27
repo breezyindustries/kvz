@@ -435,7 +435,7 @@ h2 { margin: 0; font-size: clamp(36px, 5.2vw, 64px); font-weight: 700; letter-sp
   .rt__sticky { position: static; height: auto; grid-template-columns: 1fr; }
   .rt__steps li { opacity: 1; }
   .rt__steps li::after { transform: scaleY(1); }
-  .trow4[data-row] { opacity: 1; transform: none; }
+  .trow4[data-row], .trow4[data-row].on { opacity: 1; transform: none; }
 }
 @media (max-width: 720px) {
   .footer__inner { border-radius: 32px; padding: 24px; flex-direction: column; align-items: flex-start; }
