@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"path"
 	"reflect"
 	"sort"
@@ -458,31 +459,53 @@ func (c *Controller) resolve(ctx context.Context, p *Plan) (string, error) {
 	return v, nil
 }
 
-// ResolveChannel follows one redirect and returns the target's last path
-// element. hc must not follow redirects itself.
+// maxChannelMoves bounds how many times a channel may redirect to itself at a
+// new address.
+const maxChannelMoves = 5
+
+// ResolveChannel returns the last path element of where a channel redirects.
+// A redirect that keeps the last path element is the channel at a new address
+// (GitHub answers so for a renamed or transferred repository), so it is
+// followed. hc must not follow redirects itself.
 func ResolveChannel(ctx context.Context, hc *http.Client, channel string) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, channel, nil)
+	at := channel
+	for range maxChannelMoves + 1 {
+		loc, err := redirectOf(ctx, hc, at)
+		if err != nil {
+			return "", fmt.Errorf("channel %s: %w", channel, err)
+		}
+		v := path.Base(loc.Path)
+		if v == "/" || v == "." {
+			return "", fmt.Errorf("channel %s: redirect %s has no version", channel, loc)
+		}
+		from, err := url.Parse(at)
+		if err != nil {
+			return "", fmt.Errorf("channel %s: %w", channel, err)
+		}
+		if v != path.Base(from.Path) {
+			return v, nil
+		}
+		at = loc.String()
+	}
+	return "", fmt.Errorf("channel %s: moved more than %d times", channel, maxChannelMoves)
+}
+
+// redirectOf returns where a URL redirects to.
+func redirectOf(ctx context.Context, hc *http.Client, at string) (*url.URL, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, at, nil)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("channel %s: %w", channel, err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
 	if resp.StatusCode < 300 || resp.StatusCode > 399 {
-		return "", fmt.Errorf("channel %s: expected a redirect, got %s", channel, resp.Status)
+		return nil, fmt.Errorf("expected a redirect, got %s", resp.Status)
 	}
-	loc, err := resp.Location()
-	if err != nil {
-		return "", fmt.Errorf("channel %s: %w", channel, err)
-	}
-	v := path.Base(loc.Path)
-	if v == "" || v == "/" || v == "." {
-		return "", fmt.Errorf("channel %s: redirect %s has no version", channel, loc)
-	}
-	return v, nil
+	return resp.Location()
 }
 
 func (c *Controller) updateStatus(ctx context.Context, p *Plan, st *PlanStatus) error {
