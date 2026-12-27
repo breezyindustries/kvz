@@ -9,7 +9,7 @@ You need an Apple Silicon Mac on macOS 26 or later, Go (the version in
 the pod kernel once).
 
 ```sh
-git clone https://github.com/kvz-platform/kvz && cd kvz
+git clone https://github.com/breezyindustries/kvz && cd kvz
 make build              # bin/kvz, signed for Virtualization.framework
 ./kernel/build.sh       # the pod kernel, into ~/.kvz/kernel/Image
 ```

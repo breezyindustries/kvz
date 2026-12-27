@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting. **Security problems go through
-        [private reporting](https://github.com/kvz-platform/kvz/security/advisories/new) instead.**
+        [private reporting](https://github.com/breezyindustries/kvz/security/advisories/new) instead.**
   - type: textarea
     id: what
     attributes:

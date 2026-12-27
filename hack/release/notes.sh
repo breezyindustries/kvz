@@ -11,7 +11,7 @@ k8s=$(sed -n 's/^K8S_VERSION ?= *//p' Makefile)
 echo "kvz ${new} embeds Kubernetes ${k8s}."
 echo
 echo "\`\`\`sh"
-echo "brew install kvz-platform/tap/kvz"
+echo "brew install breezyindustries/quark/kvz"
 echo "\`\`\`"
 section() { # title, grep pattern
   lines=$(git log --no-merges --format='%s (%h)' "$range" | grep -E "$2" || true)
@@ -25,5 +25,5 @@ section "Fixes" '^fix(\([^)]*\))?: '
 section "Performance" '^perf(\([^)]*\))?: '
 section "Documentation" '^docs(\([^)]*\))?: '
 section "Other changes" '^(refactor|build|ci|chore|test|style|revert)(\([^)]*\))?: '
-[ -n "$prev" ] && printf '\n**Full changelog:** https://github.com/kvz-platform/kvz/compare/%s...%s\n' "$prev" "$new"
+[ -n "$prev" ] && printf '\n**Full changelog:** https://github.com/breezyindustries/kvz/compare/%s...%s\n' "$prev" "$new"
 exit 0

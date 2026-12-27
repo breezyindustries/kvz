@@ -7,7 +7,7 @@ so we take security reports seriously.
 
 **Please don't open a public issue.** Report it privately through GitHub:
 
-**[Report a vulnerability](https://github.com/kvz-platform/kvz/security/advisories/new)**
+**[Report a vulnerability](https://github.com/breezyindustries/kvz/security/advisories/new)**
 
 Include what you found, how to reproduce it, the kvz version (`kvz version`)
 and your macOS version. If you have a fix in mind, describe it, but don't open

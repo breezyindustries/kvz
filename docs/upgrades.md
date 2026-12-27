@@ -16,7 +16,7 @@ spec:
   concurrency: 1
   cordon: true
   drain: {force: true, timeout: 5m}
-  version: v1.35.10-2          # or: channel: https://github.com/kvz-platform/kvz/releases/latest
+  version: v1.35.10-2          # or: channel: https://github.com/breezyindustries/kvz/releases/latest
 ```
 
 ```sh

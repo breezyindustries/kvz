@@ -39,11 +39,11 @@ and kvz never publishes a bare `v1.37.2`, so this doesn't come up in practice.
       virtualization entitlement) and notarizes it with Apple,
    4. packages `kvz-<version>-darwin-arm64.tar.gz` (the binary and the kernel),
    5. creates the GitHub release, with notes generated from Conventional Commit
-      subjects (`hack/release/notes.sh`),
-   6. updates `Formula/kvz.rb` in
-      [kvz-platform/homebrew-tap](https://github.com/kvz-platform/homebrew-tap).
+      subjects (`hack/release/notes.sh`) and the Homebrew formula (`kvz.rb`)
+      beside the tarball.
 
-Users then get it with `brew upgrade kvz`.
+The [Homebrew tap](#homebrew-tap) picks the formula up within an hour. Users
+then get the release with `brew upgrade kvz`.
 
 ### Without Buildkite
 
@@ -58,7 +58,7 @@ git tag -a "$tag" -m "kvz $tag" && git push origin "$tag"
 make build KVZ_VERSION="$tag"
 hack/release/package.sh "$tag"           # uses ~/.kvz/kernel/Image and its config
 hack/release/publish.sh "$tag"           # needs gh logged in
-HOMEBREW_TAP_TOKEN=$(gh auth token) hack/release/update-tap.sh "$tag"
+gh workflow run update-kvz.yml --repo breezyindustries/homebrew-quark   # or wait an hour
 ```
 
 To preview the next version and its notes locally:
@@ -68,26 +68,43 @@ hack/release/next-version.sh
 hack/release/notes.sh "$(hack/release/next-version.sh)"
 ```
 
-## Docs for AI agents
+## Website
 
-[kvz.systems/llms.txt](https://kvz.systems/llms.txt) is the entry point for AI
-agents (it lives in [kvz-platform/kvz.systems](https://github.com/kvz-platform/kvz.systems)).
-It links to the raw Markdown docs on `main`, so it stays current on its own,
-except for `llms-full.txt`, a single-file copy of the docs. Regenerate it when
-the docs change, and on every release:
+[`site/`](../site) is https://kvz.systems: static HTML, CSS and JS. Preview it
+with:
 
 ```sh
-hack/llms-full.sh ../kvz.systems/llms-full.txt
+python3 -m http.server 8787 --directory site
 ```
 
-Then commit it in the kvz.systems repo. If you add, rename or remove a doc,
-update the links in `llms.txt` and the file list in `hack/llms-full.sh`.
+Cloudflare Pages builds it from this repo. Every push to `main` goes live, and
+every other branch gets a preview address. The Pages project's settings are:
+
+| Setting | Value |
+|---|---|
+| Repository | `breezyindustries/kvz` |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `hack/llms-full.sh site/llms-full.txt` |
+| Build output directory | `site` |
+| Custom domain | `kvz.systems` |
+
+`kvz.pages.dev` is somebody else's site, so never link to it.
+
+### Docs for AI agents
+
+[kvz.systems/llms.txt](https://kvz.systems/llms.txt)
+([`site/llms.txt`](../site/llms.txt)) is the entry point for AI agents. It links
+to the raw Markdown docs on `main`. `llms-full.txt`, a single-file copy of the
+docs, isn't in the repo: the website's build writes it. If you add, rename or
+remove a doc, update the links in `llms.txt` and the file list in
+`hack/llms-full.sh`.
 
 ## Buildkite setup
 
 ### Pipeline
 
-Create one pipeline for `kvz-platform/kvz` with this single step:
+Create one pipeline for `breezyindustries/kvz` with this single step:
 
 ```yaml
 steps:
@@ -124,8 +141,7 @@ The steps read them with `buildkite-agent secret get`.
 
 | Secret | Used for | What it is |
 |---|---|---|
-| `GITHUB_TOKEN` | pushing the release tag, creating the GitHub release | fine-grained token for `kvz-platform/kvz` with contents: read and write |
-| `HOMEBREW_TAP_TOKEN` | updating the formula | fine-grained token for `kvz-platform/homebrew-tap` with contents: read and write |
+| `GITHUB_TOKEN` | pushing the release tag, creating the GitHub release | fine-grained token for `breezyindustries/kvz` with contents: read and write |
 | `APPLE_SIGNING_IDENTITY` | code signing | the certificate name, such as `Developer ID Application: Example Inc (TEAMID1234)` |
 | `APPLE_API_KEY` | notarization | contents of an App Store Connect API key (`.p8`) with the Developer role |
 | `APPLE_API_KEY_ID` | notarization | that key's ID |
@@ -144,10 +160,18 @@ secrets. Pull request builds never do.
 
 ## Homebrew tap
 
-[kvz-platform/homebrew-tap](https://github.com/kvz-platform/homebrew-tap) holds
-`Formula/kvz.rb`. The release build writes it from
-[`packaging/homebrew/kvz.rb.tmpl`](../packaging/homebrew/kvz.rb.tmpl), so
-change the template in this repo, not the formula in the tap.
+`brew install breezyindustries/quark/kvz` reads `Formula/kvz.rb` in
+[breezyindustries/homebrew-quark](https://github.com/breezyindustries/homebrew-quark),
+the tap kvz shares with [quark](https://github.com/breezyindustries/quark).
+Every release publishes its formula, written by `hack/release/formula.sh` from
+[`packaging/homebrew/kvz.rb.tmpl`](../packaging/homebrew/kvz.rb.tmpl), so change
+the template in this repo, not the formula in the tap.
+
+The tap fetches the formula itself, so this repo needs no token for it. Its
+workflow runs every hour and takes the formula of the latest release when its
+version is higher than the one it has. The workflow is a copy of
+[`packaging/homebrew/tap/update-kvz.yml`](../packaging/homebrew/tap/update-kvz.yml);
+after a change to it here, copy it to the tap's `.github/workflows/`.
 
 The formula installs a prebuilt, signed and notarized binary, plus the pod
 kernel at `share/kvz/kernel/Image` with its `config`. kvz finds the kernel there

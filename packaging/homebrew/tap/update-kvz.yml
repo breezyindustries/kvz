@@ -1,0 +1,94 @@
+# Keeps Formula/kvz.rb at the formula of kvz's newest release, the way update.yml does for quark.
+#
+# Each release of kvz publishes its Homebrew formula, kvz.rb, beside its tarball. This workflow
+# commits it here when it is for a higher version than the formula this tap has. It runs every
+# hour, and at once when it is started by hand:
+#
+#   gh workflow run update-kvz.yml --repo breezyindustries/homebrew-quark
+#
+# This file is a copy of packaging/homebrew/tap/update-kvz.yml in kvz's repository. Change it
+# there and copy it here.
+name: Update kvz
+on:
+  schedule:
+    # Every hour, away from the full hour, when GitHub starts scheduled runs late.
+    - cron: "53 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One group with update.yml: both push to this repository.
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+env:
+  # The repository whose releases this tap installs.
+  SOURCE: https://github.com/breezyindustries/kvz
+
+jobs:
+  update:
+    name: Update the formula
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # commits Formula/kvz.rb to this repository
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Take the formula of the newest release
+        run: |
+          set -euo pipefail
+          say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          fail() {
+            echo "::error::$*"
+            exit 1
+          }
+          # The version a formula names, from its line `  version "1.2.3"`.
+          version_of() { sed -n 's/^  version "\([^"]*\)"$/\1/p' "$1" | head -n 1; }
+
+          new="$RUNNER_TEMP/kvz.rb"
+          address="$SOURCE/releases/latest/download/kvz.rb"
+          status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 3 --max-time 60 --output "$new" --write-out '%{http_code}' "$address") ||
+            fail "Could not reach $address."
+          if [ "$status" = 404 ]; then
+            say "The newest release of $SOURCE has no kvz.rb. Nothing was changed."
+            exit 0
+          fi
+          if [ "$status" != 200 ]; then
+            fail "$address answered $status."
+          fi
+
+          # It has to be the formula of a release.
+          ruby -c "$new" > /dev/null || fail "The release's kvz.rb is not Ruby."
+          grep -q '^class Kvz < Formula$' "$new" || fail "The release's kvz.rb is not the formula Kvz."
+          version=$(version_of "$new")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]]; then
+            fail "The release's kvz.rb names the version \"$version\", which is not a release's."
+          fi
+
+          # Only ever forward: a formula changed by hand here stays until a higher version is out.
+          have=""
+          if [ -f Formula/kvz.rb ]; then
+            have=$(version_of Formula/kvz.rb)
+          fi
+          newest=$(printf '%s\n' "$have" "$version" | sort --version-sort | tail -n 1)
+          if [ "$have" = "$version" ] || [ "$newest" != "$version" ]; then
+            say "The tap has the formula of kvz $have and the newest release is $version. Nothing was changed."
+            exit 0
+          fi
+
+          # It installs that release's files and no others.
+          urls=$(grep -c '^ *url "' "$new" || true)
+          ours=$(grep -cF "url \"$SOURCE/releases/download/v$version/kvz-v$version-" "$new" || true)
+          if [ "$urls" -eq 0 ] || [ "$urls" != "$ours" ]; then
+            fail "The release's kvz.rb downloads something other than the files of kvz $version."
+          fi
+
+          mkdir -p Formula
+          cp "$new" Formula/kvz.rb
+          git add Formula/kvz.rb
+          # The commit is the workflow's own, under the name of GitHub's Actions bot.
+          bot="github-actions[bot]"
+          git -c user.name="$bot" -c user.email="$bot@users.noreply.github.com" commit --quiet -m "kvz $version"
+          git push --quiet origin HEAD
+          say "The tap now has the formula of kvz $version${have:+, after $have}."

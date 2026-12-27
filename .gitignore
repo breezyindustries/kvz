@@ -4,3 +4,4 @@ results/raw/*.log
 pkg/runtime/microvmrt/kvz-init
 dist/
 /kvz
+site/llms-full.txt

@@ -430,7 +430,7 @@ func (c *Controller) drain(ctx context.Context, p *Plan, node, ver, url string) 
 
 // resolve returns the release a plan wants: spec.version, or the last path
 // element of where spec.channel redirects to (upstream semantics; works with
-// https://github.com/kvz-platform/kvz/releases/latest).
+// https://github.com/breezyindustries/kvz/releases/latest).
 func (c *Controller) resolve(ctx context.Context, p *Plan) (string, error) {
 	if p.Spec.Version != "" {
 		return p.Spec.Version, nil
