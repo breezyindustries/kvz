@@ -201,7 +201,7 @@
     const S = [
       ['cmd', 'kvz server'],
       ['out', D('INFO  etcd 3.7.3 ready, embedded'), 260],
-      ['out', D('INFO  kube-apiserver v1.35.10+kvz on :6443'), 260],
+      ['out', D('INFO  kube-apiserver v1.37.2+kvz on :6443'), 260],
       ['out', D('INFO  scheduler and controllers started'), 260],
       ['out', C('green', 'kvz server ready in 1.7s'), 900],
       ['cmd', 'kubectl apply -f demo.yaml'],
