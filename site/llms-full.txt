@@ -1,12 +1,12 @@
 # kvz: full documentation
 
 > Every kvz setup and reference document in one file, generated from
-> https://github.com/kvz-platform/kvz at commit e3897af.
+> https://github.com/breezyindustries/kvz at commit 301eb7c.
 > The index with links is https://kvz.systems/llms.txt.
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/README.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/README.md -->
 
 <p align="center">
   <img alt="kvz: native macOS Kubernetes. The control plane runs directly on macOS, one pod to Ready in 99 ms, Linux, macOS and native pods in one cluster." src="docs/assets/kvz-overview.png" width="100%">
@@ -37,7 +37,7 @@ You use it with the same `kubectl` and YAML you already know.
 You need an Apple Silicon Mac running macOS 26 or later.
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 kvz server                      # starts the cluster and prints how to connect
 ```
 
@@ -102,7 +102,7 @@ kvz is licensed under the [Apache License 2.0](LICENSE). Vendored code in
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/fleet.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/fleet.md -->
 
 # Setting up a fleet of Macs
 
@@ -256,14 +256,14 @@ the Mac has one, otherwise the first IPv4 address on an `en*` interface.
 ## 4. Install kvz on every Mac
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 kvz version
 ```
 
 Every Mac must run the **same** kvz version; compare the `kvz version` output
 across the fleet. Homebrew installs the binary and the small Linux kernel that
 pods boot; nothing else is needed. (Without Homebrew, unpack the release tarball
-from the [releases page](https://github.com/kvz-platform/kvz/releases) and use
+from the [releases page](https://github.com/breezyindustries/kvz/releases) and use
 its `bin/kvz`; it finds the kernel in `share/kvz/kernel` next to it.)
 
 Install `tart` too (`brew install cirruslabs/cli/tart`) only if you plan to run
@@ -414,20 +414,20 @@ new flags; it replaces the old service.
 
 ## 12. Getting help and reporting problems
 
-- **Source code and docs:** <https://github.com/kvz-platform/kvz>
-- **Bugs:** <https://github.com/kvz-platform/kvz/issues/new/choose>. Include
+- **Source code and docs:** <https://github.com/breezyindustries/kvz>
+- **Bugs:** <https://github.com/breezyindustries/kvz/issues/new/choose>. Include
   `kvz version`, `sw_vers -productVersion`, the number of Macs and their roles,
   `kvz kubectl get nodes -o wide`, and the relevant part of
   `~/.kvz/logs/kvz-*.log`. **Remove join tokens and kubeconfig contents first.**
-- **Questions and ideas:** <https://github.com/kvz-platform/kvz/discussions>
+- **Questions and ideas:** <https://github.com/breezyindustries/kvz/discussions>
 - **Security vulnerabilities:** report privately, never in a public issue:
-  <https://github.com/kvz-platform/kvz/security/advisories/new> (see
+  <https://github.com/breezyindustries/kvz/security/advisories/new> (see
   [SECURITY.md](../SECURITY.md)).
-- **Releases and changelog:** <https://github.com/kvz-platform/kvz/releases>
+- **Releases and changelog:** <https://github.com/breezyindustries/kvz/releases>
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/getting-started.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/getting-started.md -->
 
 # Getting started
 
@@ -443,14 +443,14 @@ of pods. It takes a few minutes.
 ## 1. Install kvz
 
 ```sh
-brew install kvz-platform/tap/kvz
+brew install breezyindustries/quark/kvz
 ```
 
 This installs `kvz` and the small Linux kernel that pods boot (about 9 MB).
 Update later with `brew upgrade kvz`.
 
 Without Homebrew, download `kvz-<version>-darwin-arm64.tar.gz` from the
-[releases page](https://github.com/kvz-platform/kvz/releases), unpack it and run
+[releases page](https://github.com/breezyindustries/kvz/releases), unpack it and run
 `bin/kvz` from inside it (it finds the kernel in `share/kvz/kernel` next to it):
 
 ```sh
@@ -471,7 +471,7 @@ Xcode command line tools, and Apple's `container` tool (used once, to build the
 kernel).
 
 ```sh
-git clone https://github.com/kvz-platform/kvz && cd kvz
+git clone https://github.com/breezyindustries/kvz && cd kvz
 make build                 # bin/kvz, signed for Virtualization.framework
 ./kernel/build.sh          # the pod kernel, into ~/.kvz/kernel/Image
 ```
@@ -599,7 +599,7 @@ it with `kvz uninstall`.
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/operations.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/operations.md -->
 
 # Operations
 
@@ -760,7 +760,7 @@ kvz uninstall --purge    # also delete ~/.kvz: cluster state, images, kernel and
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/upgrades.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/upgrades.md -->
 
 # Automated upgrades
 
@@ -780,7 +780,7 @@ spec:
   concurrency: 1
   cordon: true
   drain: {force: true, timeout: 5m}
-  version: v1.35.10-2          # or: channel: https://github.com/kvz-platform/kvz/releases/latest
+  version: v1.35.10-2          # or: channel: https://github.com/breezyindustries/kvz/releases/latest
 ```
 
 ```sh
@@ -878,7 +878,7 @@ ignored.
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/runtimes.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/runtimes.md -->
 
 # Runtimes
 
@@ -965,7 +965,7 @@ The node flag `--default-runtime` sets the runtime for pods without a
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/kubernetes-features.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/kubernetes-features.md -->
 
 # Kubernetes features
 
@@ -1099,7 +1099,7 @@ on an M5 Max) reports **454 of 454 tests passed** (Kubernetes 1.37.2).
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/docs/ARCHITECTURE.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/docs/ARCHITECTURE.md -->
 
 # kvz architecture
 
@@ -1237,7 +1237,7 @@ grace period, and restart policy with backoff.
 
 ---
 
-<!-- source: https://github.com/kvz-platform/kvz/blob/main/SECURITY.md -->
+<!-- source: https://github.com/breezyindustries/kvz/blob/main/SECURITY.md -->
 
 # Security policy
 
@@ -1248,7 +1248,7 @@ so we take security reports seriously.
 
 **Please don't open a public issue.** Report it privately through GitHub:
 
-**[Report a vulnerability](https://github.com/kvz-platform/kvz/security/advisories/new)**
+**[Report a vulnerability](https://github.com/breezyindustries/kvz/security/advisories/new)**
 
 Include what you found, how to reproduce it, the kvz version (`kvz version`)
 and your macOS version. If you have a fix in mind, describe it, but don't open

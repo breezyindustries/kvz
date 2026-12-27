@@ -445,8 +445,8 @@ h2 { margin: 0; font-size: clamp(36px, 5.2vw, 64px); font-weight: 700; letter-sp
   .bento > * { grid-column: span 12 !important; }
   .hero__stats { gap: 28px; }
   .hero__stats b { font-size: 24px; }
-  .install__cmd { font-size: 12px; white-space: nowrap; }
-  .install { gap: 10px; padding-left: 16px; }
+  .install__cmd { font-size: min(12px, 2.8vw); white-space: nowrap; }
+  .install { gap: 8px; padding-left: 14px; }
   .termtile.live-tile { padding: 14px; }
   .live__body { font-size: 10.5px; height: 260px; padding: 6px 12px 14px; }
     .tile { padding: 26px; }
